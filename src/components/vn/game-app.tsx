@@ -427,7 +427,7 @@ export function GameApp() {
                   {cleared && <button className="mini-go" onClick={completeMode}>继续</button>}
                 </div>
               )}
-              <div className={`box${node.poem ? " poem" : ""}`}>
+              <div className={`box${node.poem ? " poem" : ""}${node.choices ? " has-choices" : ""}`}>
                 {node.say ? <div className={`name${evil ? " evil" : ""}`}>{node.say}</div> : null}
                 <p className="text">
                   {shown}
