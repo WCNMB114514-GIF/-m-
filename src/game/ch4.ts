@@ -1,4 +1,5 @@
 import { seq, type Node } from "./types";
+import { assetUrl } from "@/lib/asset-url";
 
 export const ch4: Node[] = seq(4, [
   {
@@ -113,7 +114,7 @@ export const ch4: Node[] = seq(4, [
   {
     id: "c4-walk",
     bg: "street",
-    cg: "/art/cg-street.jpg",
+    cg: assetUrl("art/cg-street.jpg"),
     face: "none",
     text: "一天你和你二舅的表嫂的三姑的弟弟的爷爷的大姐的侄女的丈夫的小弟的大哥一起去溜达。",
     choices: [
@@ -141,7 +142,7 @@ export const ch4: Node[] = seq(4, [
   },
   {
     id: "c4-ten",
-    cg: "/art/cg-mind.jpg",
+    cg: assetUrl("art/cg-mind.jpg"),
     face: "none",
     text: "同时解锁了十位关键人物。你们看见了一家文学彩票店。",
   },

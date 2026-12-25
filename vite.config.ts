@@ -12,6 +12,8 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
 
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
   try {
@@ -146,6 +148,7 @@ function authPopupPlugin(): Plugin {
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
+  base: isGithubPages ? "/-m-/" : "/",
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -164,9 +167,14 @@ export default defineConfig(({ command, isPreview }) => ({
     // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
     appEnvPlugin(),
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
-    grokPwaPlugin(),
+    ...(isGithubPages ? [] : [grokPwaPlugin()]),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      router: { basepath: isGithubPages ? "/-m-/" : "/" },
+      ...(isGithubPages
+        ? { prerender: { enabled: true, crawlLinks: false, failOnError: true } }
+        : {}),
+    }),
     ...(command === "build" || isPreview
       ? [
           nitro({
@@ -174,7 +182,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
-            serverDir: "./server",
+            serverDir: isGithubPages ? false : "./server",
           }),
         ]
       : []),

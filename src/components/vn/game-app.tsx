@@ -16,6 +16,7 @@ import { ensureAudio, playSe, setBgm, setBgmVolume, stopBgm } from "@/game/audio
 import { CHAPTERS, blankPlay, type Play } from "@/game/types";
 import { NODES, PHOTO_NAMES, SCENE_NAMES, SCRIPT_ERRORS, resolveId } from "@/game/script";
 import { defaultMeta, loadAuto, loadMeta, loadSlots, saveAuto, saveMeta, writeSlot, type Meta, type Slot } from "@/game/save";
+import { assetUrl } from "@/lib/asset-url";
 import { Mask } from "./masks";
 import { Craft, Gacha, McBoom, McPlace, McRun } from "./mini";
 import { SceneCanvas } from "./scene";
@@ -46,8 +47,8 @@ function enter(play: Play, raw: string): Play {
 }
 
 function photoOf(face: string) {
-  if (face === "mei78") return "/art/mei-normal.jpg";
-  if (face.startsWith("mei")) return `/art/${face}.jpg`;
+  if (face === "mei78") return assetUrl("art/mei-normal.jpg");
+  if (face.startsWith("mei")) return assetUrl(`art/${face}.jpg`);
   return null;
 }
 
@@ -474,9 +475,12 @@ export function GameApp() {
                   {Object.entries(PHOTO_NAMES).map(([id, name]) => (
                     <div key={id} className={meta.gallery.includes(id) ? "g-item" : "g-item lock"}>
                       {meta.gallery.includes(id) && id.startsWith("mei") ? (
-                        <img src={id === "mei78" ? "/art/mei-normal.jpg" : id.startsWith("cg") ? `/art/${id}.jpg` : `/art/${id}.jpg`} alt="" />
+                        <img
+                          src={assetUrl(id === "mei78" ? "art/mei-normal.jpg" : `art/${id}.jpg`)}
+                          alt=""
+                        />
                       ) : meta.gallery.includes(id) ? (
-                        <img src={`/art/${id}.jpg`} alt="" />
+                        <img src={assetUrl(`art/${id}.jpg`)} alt="" />
                       ) : null}
                       <span>{meta.gallery.includes(id) ? name : "未见"}</span>
                     </div>
