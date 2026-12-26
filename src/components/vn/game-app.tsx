@@ -7,7 +7,7 @@ import {
   FolderOpen,
   Home,
   Pause,
-  Play,
+  Play as PlayIcon,
   Save,
   ScrollText,
   Settings,
@@ -279,12 +279,28 @@ export function GameApp() {
     setModal(null);
   }
 
+  function restoreSlot(slot: Slot) {
+    if (NODES[slot.play.id]) {
+      setPlay(slot.play);
+      return false;
+    }
+    const chapter = CHAPTERS.find((c) => c.id === slot.ch) ?? CHAPTERS[0];
+    setPlay(enter({
+      ...blankPlay(chapter.start),
+      flags: slot.play.flags,
+      quests: slot.play.quests,
+      backlog: slot.play.backlog,
+    }, chapter.start));
+    return true;
+  }
+
   function continueGame() {
     const slot = loadAuto();
     if (!slot) return;
     ensureAudio();
-    setPlay(slot.play);
+    const outdated = restoreSlot(slot);
     setScreen("game");
+    setModal(outdated ? "save-updated" : null);
   }
 
   function saveHere(index: number) {
@@ -302,9 +318,9 @@ export function GameApp() {
   function loadHere(index: number) {
     const slot = slots[index];
     if (!slot) return;
-    setPlay(slot.play);
+    const outdated = restoreSlot(slot);
     setScreen("game");
-    setModal(null);
+    setModal(outdated ? "save-updated" : null);
   }
 
   function patchMeta(partial: Partial<Meta>) {
@@ -368,7 +384,7 @@ export function GameApp() {
             <Portrait face={node.face ?? play.face} />
           )}
           <div className="rail" onClick={(e) => e.stopPropagation()}>
-            <button className={auto ? "on" : ""} onClick={() => setAuto((v) => !v)}>{auto ? <Pause size={16} /> : <Play size={16} />}<span>自动</span></button>
+            <button className={auto ? "on" : ""} onClick={() => setAuto((v) => !v)}>{auto ? <Pause size={16} /> : <PlayIcon size={16} />}<span>自动</span></button>
             <button onClick={skip}><FastForward size={16} /><span>快进</span></button>
             <button onClick={() => setModal("log")}><ScrollText size={16} /><span>回想</span></button>
             <button onClick={() => setModal("save")}><Save size={16} /><span>存档</span></button>
@@ -410,9 +426,19 @@ export function GameApp() {
             <>
               {node.choices && textDone && (
                 <div className="choices" onClick={(e) => e.stopPropagation()}>
-                  {node.choices.map((c) => (
-                    <button key={c.t} className="choice" onClick={() => choose(c.flag, c.to)}>{c.t}</button>
-                  ))}
+                  {node.choices.map((c) => {
+                    const locked = c.requiresSeen !== undefined && !meta.seen.includes(c.requiresSeen);
+                    return (
+                      <button
+                        key={c.t}
+                        className="choice"
+                        disabled={locked}
+                        onClick={() => choose(c.flag, c.to)}
+                      >
+                        {c.t}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               {node.mode && (
@@ -447,6 +473,13 @@ export function GameApp() {
                 <h3>回到标题</h3>
                 <p>进度已自动保存。</p>
                 <button className="primary" onClick={() => go("title")}>确认</button>
+              </>
+            )}
+            {modal === "save-updated" && (
+              <>
+                <h3>存档已适配新剧情</h3>
+                <p>这个章节的剧情位置已更新，已从本章开头继续。任务、回想记录和物品进度都保留了。</p>
+                <button className="primary" onClick={() => setModal(null)}>继续</button>
               </>
             )}
             {modal === "chapters" && (

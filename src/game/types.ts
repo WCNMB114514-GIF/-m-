@@ -1,6 +1,6 @@
 export type ChapterId = 1 | 2 | 3 | 4;
 
-export type Choice = { t: string; to: string; flag?: string };
+export type Choice = { t: string; to: string; flag?: string; requiresSeen?: string };
 
 export type Quest = { k: "main" | "side" | "true"; t: string };
 

@@ -315,6 +315,10 @@
 .choice:hover, .mini-go:hover, .craft-ops button:hover, .craft-ops button.on {
   background: var(--color-vermilion);
 }
+.choice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .mini {
   background: color-mix(in srgb, var(--color-ink) 72%, transparent);
   padding: 0.8rem;

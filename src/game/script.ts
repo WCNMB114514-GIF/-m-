@@ -4,7 +4,7 @@ import { ch3 } from "./ch3";
 import { ch4 } from "./ch4";
 import type { Node } from "./types";
 
-const VIRTUAL = new Set(["c2-judge", "c3-check", "c4-judge"]);
+const VIRTUAL = new Set(["c2-judge", "c3-check"]);
 
 function collect(list: Node[]) {
   const map: Record<string, Node> = {};
@@ -18,9 +18,13 @@ function collect(list: Node[]) {
 export const NODES: Record<string, Node> = collect([...ch1, ...ch2, ...ch3, ...ch4]);
 
 export function resolveId(id: string, flags: Record<string, string>) {
-  if (id === "c2-judge") return flags.q1 === "card" && flags.q3 === "math" ? "c2-good0" : "c2-bad0";
+  if (id === "c2-judge") {
+    if (flags.q1 === "name") return "c2-three0";
+    return flags.q1 === "card" && flags.q2 === "math" && flags.q3 === "math"
+      ? "c2-good0"
+      : "c2-bad0";
+  }
   if (id === "c3-check") return flags.sword === "1" ? "c3-physics" : "c3-need";
-  if (id === "c4-judge") return flags.bank === "sky" ? "c4-broke" : "c4-deposit";
   return id;
 }
 
@@ -35,7 +39,7 @@ export function scriptErrors() {
     ok(n.end?.to, n.id + " end");
     n.choices?.forEach((c) => ok(c.to, n.id + " choice"));
   }
-  for (const id of ["c2-good0", "c2-bad0", "c3-physics", "c3-need", "c4-broke", "c4-deposit"]) {
+  for (const id of ["c2-good0", "c2-bad0", "c2-three0", "c3-physics", "c3-need"]) {
     if (!NODES[id]) missing.push(`virtual target ${id}`);
   }
   return missing;
